@@ -1,49 +1,84 @@
 // 3b. Infix to Postfix conversion using stack
 #include <stdio.h>
 #include <ctype.h>
-#define MAX 100
 
-char stack[MAX];
+char stack[100];
+
 int top = -1;
 
-void push(char c) { stack[++top] = c; }
-char pop() { return stack[top--]; }
-char peek() { return stack[top]; }
-
-int prec(char c) {
-    if (c == '^') return 3;
-    if (c == '*' || c == '/' || c == '%') return 2;
-    if (c == '+' || c == '-') return 1;
-    return 0;  // '('
+void push(char c)
+{
+    top++;
+    stack[top] = c;
 }
 
-int main() {
-    char infix[MAX], postfix[MAX];
-    int k = 0;
-    printf("Enter infix expression (e.g. a+b*(c^d-e)): ");
-    fgets(infix, MAX, stdin);
+char pop()
+{
+    char c = stack[top];
+    top--;
+    return c;
+}
 
-    for (int i = 0; infix[i]; i++) {
-        char c = infix[i];
-        if (isspace((unsigned char)c)) continue;
-        if (isalnum((unsigned char)c)) postfix[k++] = c;          // operand goes straight to output
-        else if (c == '(') push(c);
-        else if (c == ')') {
-            while (top != -1 && peek() != '(') postfix[k++] = pop();
-            if (top != -1) pop();                                  // discard '('
-        } else {
-            // pop operators of higher/equal precedence ('^' is right-associative)
-            while (top != -1 && prec(peek()) >= prec(c) && !(c == '^' && peek() == '^'))
+int priority(char c)
+{
+    if (c == '^')
+        return 3;
+
+    if (c == '*' || c == '/')
+        return 2;
+
+    if (c == '+' || c == '-')
+        return 1;
+
+    return 0;
+}
+
+int main()
+{
+    char infix[100], postfix[100];
+    int i, k = 0;
+    char c;
+
+    printf("Enter infix expression: ");
+    scanf("%s", infix);
+
+    for (i = 0; infix[i] != '\0'; i++)
+    {
+        c = infix[i];
+
+        if (isalnum(c))
+        {
+            // operand goes directly to postfix
+            postfix[k++] = c;
+        }
+        else if (c == '(')
+        {
+            push(c);
+        }
+        else if (c == ')')
+        {
+            while (stack[top] != '(')
                 postfix[k++] = pop();
+
+            pop(); // remove '('
+        }
+        else
+        {
+            // pop operators with higher or equal priority
+            // ('^' is right to left, so it does not pop another '^')
+            while (top != -1 && priority(stack[top]) >= priority(c) && c != '^')
+                postfix[k++] = pop();
+
             push(c);
         }
     }
-    while (top != -1) {
-        char t = pop();
-        if (t != '(') postfix[k++] = t;
-    }
+
+    while (top != -1)
+        postfix[k++] = pop();
+
     postfix[k] = '\0';
 
     printf("Postfix expression: %s\n", postfix);
+
     return 0;
 }

@@ -1,91 +1,227 @@
-// 12. AVL Tree (Insertion, Deletion, Search)
+// 12. AVL Tree - insertion, deletion and search
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Node { int data, h; struct Node *left, *right; };
+struct Node
+{
+    int data;
+    int height;
+    struct Node *left;
+    struct Node *right;
+};
 
-int height(struct Node* n) { return n ? n->h : 0; }
-int max(int a, int b) { return a > b ? a : b; }
-int getBal(struct Node* n) { return n ? height(n->left) - height(n->right) : 0; }
+int height(struct Node *n)
+{
+    if (n == NULL)
+        return 0;
 
-struct Node* newNode(int v) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = v; n->left = n->right = NULL; n->h = 1;
-    return n;
+    return n->height;
 }
 
-struct Node* rightRotate(struct Node* y) {
-    struct Node *x = y->left, *T2 = x->right;
-    x->right = y; y->left = T2;
-    y->h = max(height(y->left), height(y->right)) + 1;
-    x->h = max(height(x->left), height(x->right)) + 1;
+int max(int a, int b)
+{
+    if (a > b)
+        return a;
+
+    return b;
+}
+
+struct Node *createNode(int val)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+
+    newNode->data = val;
+    newNode->height = 1;
+    newNode->left = NULL;
+    newNode->right = NULL;
+
+    return newNode;
+}
+
+int getBalance(struct Node *n)
+{
+    if (n == NULL)
+        return 0;
+
+    return height(n->left) - height(n->right);
+}
+
+struct Node *rightRotate(struct Node *y)
+{
+    struct Node *x = y->left;
+    struct Node *t = x->right;
+
+    x->right = y;
+    y->left = t;
+
+    y->height = max(height(y->left), height(y->right)) + 1;
+    x->height = max(height(x->left), height(x->right)) + 1;
+
     return x;
 }
 
-struct Node* leftRotate(struct Node* x) {
-    struct Node *y = x->right, *T2 = y->left;
-    y->left = x; x->right = T2;
-    x->h = max(height(x->left), height(x->right)) + 1;
-    y->h = max(height(y->left), height(y->right)) + 1;
+struct Node *leftRotate(struct Node *x)
+{
+    struct Node *y = x->right;
+    struct Node *t = y->left;
+
+    y->left = x;
+    x->right = t;
+
+    x->height = max(height(x->left), height(x->right)) + 1;
+    y->height = max(height(y->left), height(y->right)) + 1;
+
     return y;
 }
 
-struct Node* balance(struct Node* r) {
-    r->h = 1 + max(height(r->left), height(r->right));
-    int b = getBal(r);
-    if (b > 1 && getBal(r->left) >= 0) return rightRotate(r);                                  // LL
-    if (b > 1 && getBal(r->left) < 0) { r->left = leftRotate(r->left); return rightRotate(r); } // LR
-    if (b < -1 && getBal(r->right) <= 0) return leftRotate(r);                                 // RR
-    if (b < -1 && getBal(r->right) > 0) { r->right = rightRotate(r->right); return leftRotate(r); } // RL
-    return r;
+// update height and fix the node if it is unbalanced
+struct Node *balanceNode(struct Node *root)
+{
+    int balance;
+
+    root->height = max(height(root->left), height(root->right)) + 1;
+
+    balance = getBalance(root);
+
+    // Left Left case
+    if (balance > 1 && getBalance(root->left) >= 0)
+        return rightRotate(root);
+
+    // Left Right case
+    if (balance > 1 && getBalance(root->left) < 0)
+    {
+        root->left = leftRotate(root->left);
+        return rightRotate(root);
+    }
+
+    // Right Right case
+    if (balance < -1 && getBalance(root->right) <= 0)
+        return leftRotate(root);
+
+    // Right Left case
+    if (balance < -1 && getBalance(root->right) > 0)
+    {
+        root->right = rightRotate(root->right);
+        return leftRotate(root);
+    }
+
+    return root;
 }
 
-struct Node* insert(struct Node* r, int v) {
-    if (!r) return newNode(v);
-    if (v < r->data) r->left = insert(r->left, v);
-    else if (v > r->data) r->right = insert(r->right, v);
-    else return r;
-    return balance(r);
+struct Node *insert(struct Node *root, int val)
+{
+    if (root == NULL)
+        return createNode(val);
+
+    if (val < root->data)
+        root->left = insert(root->left, val);
+    else if (val > root->data)
+        root->right = insert(root->right, val);
+    else
+        return root; // no duplicates
+
+    return balanceNode(root);
 }
 
-struct Node* deleteNode(struct Node* r, int v) {
-    if (!r) return r;
-    if (v < r->data) r->left = deleteNode(r->left, v);
-    else if (v > r->data) r->right = deleteNode(r->right, v);
-    else {
-        if (!r->left || !r->right) {
-            struct Node* t = r->left ? r->left : r->right;
-            free(r);
-            r = t;
-        } else {
-            struct Node* t = r->right;
-            while (t->left) t = t->left;          // inorder successor
-            r->data = t->data;
-            r->right = deleteNode(r->right, t->data);
+struct Node *deleteNode(struct Node *root, int key)
+{
+    struct Node *temp;
+
+    if (root == NULL)
+        return NULL;
+
+    if (key < root->data)
+    {
+        root->left = deleteNode(root->left, key);
+    }
+    else if (key > root->data)
+    {
+        root->right = deleteNode(root->right, key);
+    }
+    else
+    {
+        // node with no child or one child
+        if (root->left == NULL)
+        {
+            temp = root->right;
+            free(root);
+            return temp;
+        }
+        else if (root->right == NULL)
+        {
+            temp = root->left;
+            free(root);
+            return temp;
+        }
+
+        // node with two children: copy smallest value from right subtree
+        temp = root->right;
+        while (temp->left != NULL)
+            temp = temp->left;
+
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+
+    return balanceNode(root);
+}
+
+void search(struct Node *root, int key)
+{
+    while (root != NULL)
+    {
+        if (key == root->data)
+        {
+            printf("%d found\n", key);
+            return;
+        }
+        else if (key < root->data)
+        {
+            root = root->left;
+        }
+        else
+        {
+            root = root->right;
         }
     }
-    if (!r) return r;
-    return balance(r);
+
+    printf("%d not found\n", key);
 }
 
-int search(struct Node* r, int v) {
-    if (!r) return 0;
-    if (r->data == v) return 1;
-    return v < r->data ? search(r->left, v) : search(r->right, v);
+void preorder(struct Node *root)
+{
+    if (root != NULL)
+    {
+        printf("%d  ", root->data);
+        preorder(root->left);
+        preorder(root->right);
+    }
 }
 
-void preorder(struct Node* r) {
-    if (r) { printf("%d ", r->data); preorder(r->left); preorder(r->right); }
-}
+int main()
+{
+    struct Node *root = NULL;
 
-int main() {
-    struct Node* root = NULL;
-    int a[] = {10, 20, 30, 40, 50, 25};
-    for (int i = 0; i < 6; i++) root = insert(root, a[i]);
-    printf("Preorder: "); preorder(root);
-    printf("\nSearch 25: %s", search(root, 25) ? "Found" : "Not Found");
-    root = deleteNode(root, 40);
-    printf("\nAfter deleting 40: "); preorder(root);
+    root = insert(root, 10);
+    root = insert(root, 20);
+    root = insert(root, 30);
+    root = insert(root, 40);
+    root = insert(root, 50);
+    root = insert(root, 25);
+
+    printf("Preorder: ");
+    preorder(root);
     printf("\n");
+
+    search(root, 25);
+    search(root, 60);
+
+    root = deleteNode(root, 40);
+    root = deleteNode(root, 50);
+
+    printf("After deleting 40 and 50: ");
+    preorder(root);
+    printf("\n");
+
     return 0;
 }

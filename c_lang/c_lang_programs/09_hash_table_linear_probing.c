@@ -1,39 +1,79 @@
-// 9. Hash Table using Linear Probing & Search
+// 9. Hash Table using Linear Probing and search
 #include <stdio.h>
+
 #define SIZE 10
 
-int h[SIZE];
+int hashTable[SIZE];
 
-void insert(int key) {
-    int idx = key % SIZE;
-    for (int i = 0; i < SIZE; i++) {
-        int pos = (idx + i) % SIZE;
-        if (h[pos] == -1) { h[pos] = key; return; }
+void insert(int key)
+{
+    int index = key % SIZE;
+    int count = 0;
+
+    // if the slot is taken, move to the next one
+    while (hashTable[index] != -1)
+    {
+        index = (index + 1) % SIZE;
+        count++;
+
+        if (count == SIZE)
+        {
+            printf("Hash table is full!\n");
+            return;
+        }
     }
-    printf("Table Full\n");
+
+    hashTable[index] = key;
 }
 
-void search(int key) {
-    int idx = key % SIZE;
-    for (int i = 0; i < SIZE; i++) {
-        int pos = (idx + i) % SIZE;
-        if (h[pos] == key) { printf("Found at index %d\n", pos); return; }
-        if (h[pos] == -1) break;
+void search(int key)
+{
+    int index = key % SIZE;
+    int count = 0;
+
+    while (hashTable[index] != -1 && count < SIZE)
+    {
+        if (hashTable[index] == key)
+        {
+            printf("%d found at index %d\n", key, index);
+            return;
+        }
+
+        index = (index + 1) % SIZE;
+        count++;
     }
-    printf("Not Found\n");
+
+    printf("%d not found\n", key);
 }
 
-int main() {
-    int n, key, s;
-    for (int i = 0; i < SIZE; i++) h[i] = -1;
-    printf("Enter no. of elements: ");
-    scanf("%d", &n);
-    printf("Enter elements: ");
-    for (int i = 0; i < n; i++) { scanf("%d", &key); insert(key); }
-    printf("Hash Table: ");
-    for (int i = 0; i < SIZE; i++) printf("%d ", h[i]);
-    printf("\nEnter key to search: ");
-    scanf("%d", &s);
-    search(s);
+void display()
+{
+    int i;
+
+    printf("Hash Table (-1 means empty):\n");
+
+    for (i = 0; i < SIZE; i++)
+        printf("Index %d : %d\n", i, hashTable[i]);
+}
+
+int main()
+{
+    int i;
+
+    for (i = 0; i < SIZE; i++)
+        hashTable[i] = -1;
+
+    insert(23);
+    insert(43);
+    insert(13);
+    insert(27);
+    insert(37);
+    insert(9);
+
+    display();
+
+    search(13);
+    search(50);
+
     return 0;
 }

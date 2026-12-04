@@ -1,35 +1,68 @@
-// 3d. Balanced Parentheses check using stack
+// 3d. Balanced Parentheses using stack
 #include <stdio.h>
-#define MAX 100
 
-char stack[MAX];
+char stack[100];
+
 int top = -1;
 
-void push(char c) { if (top < MAX - 1) stack[++top] = c; }
-char pop() { return top == -1 ? '\0' : stack[top--]; }
-
-int isPair(char open, char close) {
-    return (open == '(' && close == ')') ||
-           (open == '[' && close == ']') ||
-           (open == '{' && close == '}');
+void push(char c)
+{
+    top++;
+    stack[top] = c;
 }
 
-int main() {
-    char exp[MAX];
-    int balanced = 1;
-    printf("Enter expression: ");
-    fgets(exp, MAX, stdin);
+char pop()
+{
+    char c = stack[top];
+    top--;
+    return c;
+}
 
-    for (int i = 0; exp[i]; i++) {
-        char c = exp[i];
-        if (c == '(' || c == '[' || c == '{') push(c);
-        else if (c == ')' || c == ']' || c == '}') {
-            if (top == -1 || !isPair(pop(), c)) { balanced = 0; break; }
+int main()
+{
+    char exp[100];
+    int i, balanced = 1;
+    char c, open;
+
+    printf("Enter expression: ");
+    scanf("%s", exp);
+
+    for (i = 0; exp[i] != '\0'; i++)
+    {
+        c = exp[i];
+
+        if (c == '(' || c == '{' || c == '[')
+        {
+            push(c);
+        }
+        else if (c == ')' || c == '}' || c == ']')
+        {
+            if (top == -1)
+            {
+                balanced = 0;
+                break;
+            }
+
+            open = pop();
+
+            if ((c == ')' && open != '(') ||
+                (c == '}' && open != '{') ||
+                (c == ']' && open != '['))
+            {
+                balanced = 0;
+                break;
+            }
         }
     }
-    if (top != -1) balanced = 0;   // some brackets were never closed
 
-    if (balanced) printf("Balanced\n");
-    else printf("Not Balanced\n");
+    // anything left in the stack was never closed
+    if (top != -1)
+        balanced = 0;
+
+    if (balanced == 1)
+        printf("Balanced\n");
+    else
+        printf("Not balanced\n");
+
     return 0;
 }

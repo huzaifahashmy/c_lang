@@ -1,104 +1,146 @@
-// 4. Singly Linked List (Insertion, Deletion, Search)
+// 4. Singly Linked List - insertion, deletion and search
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Node { int data; struct Node* next; };
-struct Node* head = NULL;
+struct Node
+{
+    int data;
+    struct Node *next;
+};
 
-struct Node* newNode(int v) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = v; n->next = NULL;
-    return n;
+struct Node *head = NULL;
+
+void insertBegin(int val)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+
+    newNode->data = val;
+    newNode->next = head;
+    head = newNode;
 }
 
-void insertBegin(int v) {
-    struct Node* n = newNode(v);
-    n->next = head;
-    head = n;
-}
+void insertEnd(int val)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+    struct Node *temp = head;
 
-void insertEnd(int v) {
-    struct Node* n = newNode(v);
-    if (!head) { head = n; return; }
-    struct Node* t = head;
-    while (t->next) t = t->next;
-    t->next = n;
-}
+    newNode->data = val;
+    newNode->next = NULL;
 
-void insertAtPos(int v, int pos) {
-    if (pos < 1) { printf("Invalid position\n"); return; }
-    if (pos == 1) { insertBegin(v); return; }
-    struct Node* t = head;
-    for (int i = 1; t && i < pos - 1; i++) t = t->next;
-    if (!t) { printf("Invalid position\n"); return; }
-    struct Node* n = newNode(v);
-    n->next = t->next;
-    t->next = n;
-}
-
-void deleteBegin() {
-    if (!head) { printf("List is empty\n"); return; }
-    struct Node* t = head;
-    head = head->next;
-    printf("%d deleted\n", t->data);
-    free(t);
-}
-
-void deleteEnd() {
-    if (!head) { printf("List is empty\n"); return; }
-    if (!head->next) {
-        printf("%d deleted\n", head->data);
-        free(head); head = NULL; return;
+    if (head == NULL)
+    {
+        head = newNode;
+        return;
     }
-    struct Node* t = head;
-    while (t->next->next) t = t->next;
-    printf("%d deleted\n", t->next->data);
-    free(t->next);
-    t->next = NULL;
+
+    while (temp->next != NULL)
+        temp = temp->next;
+
+    temp->next = newNode;
 }
 
-void deleteValue(int v) {
-    struct Node *t = head, *prev = NULL;
-    while (t && t->data != v) { prev = t; t = t->next; }
-    if (!t) { printf("%d not found\n", v); return; }
-    if (!prev) head = t->next;
-    else prev->next = t->next;
-    free(t);
-    printf("%d deleted\n", v);
+void deleteBegin()
+{
+    struct Node *temp = head;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    head = head->next;
+
+    printf("Deleted: %d\n", temp->data);
+    free(temp);
 }
 
-void search(int v) {
+void deleteEnd()
+{
+    struct Node *temp = head;
+    struct Node *prev = NULL;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    if (head->next == NULL)
+    {
+        printf("Deleted: %d\n", head->data);
+        free(head);
+        head = NULL;
+        return;
+    }
+
+    while (temp->next != NULL)
+    {
+        prev = temp;
+        temp = temp->next;
+    }
+
+    prev->next = NULL;
+
+    printf("Deleted: %d\n", temp->data);
+    free(temp);
+}
+
+void search(int key)
+{
+    struct Node *temp = head;
     int pos = 1;
-    for (struct Node* t = head; t; t = t->next, pos++)
-        if (t->data == v) { printf("%d found at position %d\n", v, pos); return; }
-    printf("%d not found\n", v);
+
+    while (temp != NULL)
+    {
+        if (temp->data == key)
+        {
+            printf("%d found at position %d\n", key, pos);
+            return;
+        }
+
+        temp = temp->next;
+        pos++;
+    }
+
+    printf("%d not found\n", key);
 }
 
-void display() {
-    if (!head) { printf("List is empty\n"); return; }
-    for (struct Node* t = head; t; t = t->next) printf("%d -> ", t->data);
+void display()
+{
+    struct Node *temp = head;
+
+    if (head == NULL)
+    {
+        printf("List is empty!\n");
+        return;
+    }
+
+    while (temp != NULL)
+    {
+        printf("%d -> ", temp->data);
+        temp = temp->next;
+    }
+
     printf("NULL\n");
 }
 
-int main() {
-    int ch, v, pos;
-    while (1) {
-        printf("\n1.Insert at beginning 2.Insert at end 3.Insert at position\n"
-               "4.Delete from beginning 5.Delete from end 6.Delete by value\n"
-               "7.Search 8.Display 9.Exit\nEnter choice: ");
-        if (scanf("%d", &ch) != 1) break;
-        switch (ch) {
-            case 1: printf("Enter value: "); scanf("%d", &v); insertBegin(v); break;
-            case 2: printf("Enter value: "); scanf("%d", &v); insertEnd(v); break;
-            case 3: printf("Enter value and position: "); scanf("%d %d", &v, &pos); insertAtPos(v, pos); break;
-            case 4: deleteBegin(); break;
-            case 5: deleteEnd(); break;
-            case 6: printf("Enter value to delete: "); scanf("%d", &v); deleteValue(v); break;
-            case 7: printf("Enter value to search: "); scanf("%d", &v); search(v); break;
-            case 8: display(); break;
-            case 9: return 0;
-            default: printf("Invalid choice\n");
-        }
-    }
+int main()
+{
+    insertEnd(10);
+    insertEnd(20);
+    insertEnd(30);
+    insertBegin(5);
+
+    display();
+
+    search(20);
+    search(50);
+
+    deleteBegin();
+    deleteEnd();
+
+    display();
+
     return 0;
 }

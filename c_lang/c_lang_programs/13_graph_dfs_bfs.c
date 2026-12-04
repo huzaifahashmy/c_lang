@@ -1,39 +1,86 @@
-// 13. Graph Traversals (DFS & BFS) using adjacency matrix
+// 13. Graph Traversals - DFS and BFS (adjacency matrix)
 #include <stdio.h>
 
-int adj[10][10], vis[10], n;
+#define N 5
 
-void dfs(int v) {
-    vis[v] = 1;
-    printf("%d ", v);
-    for (int i = 0; i < n; i++)
-        if (adj[v][i] && !vis[i]) dfs(i);
+/*
+    Graph:
+        0 --- 1
+        |     |
+        2 --- 3
+         \   /
+           4
+*/
+int adj[N][N] = {
+    {0, 1, 1, 0, 0},
+    {1, 0, 0, 1, 0},
+    {1, 0, 0, 1, 1},
+    {0, 1, 1, 0, 1},
+    {0, 0, 1, 1, 0}
+};
+
+int visited[N];
+
+void dfs(int v)
+{
+    int i;
+
+    printf("%d  ", v);
+    visited[v] = 1;
+
+    for (i = 0; i < N; i++)
+    {
+        if (adj[v][i] == 1 && visited[i] == 0)
+            dfs(i);
+    }
 }
 
-void bfs(int start) {
-    int q[10], f = 0, r = 0;
-    for (int i = 0; i < n; i++) vis[i] = 0;
-    vis[start] = 1;
-    q[r++] = start;
-    while (f < r) {
-        int v = q[f++];
-        printf("%d ", v);
-        for (int i = 0; i < n; i++) {
-            if (adj[v][i] && !vis[i]) { vis[i] = 1; q[r++] = i; }
+void bfs(int start)
+{
+    int queue[N];
+    int front = 0, rear = 0;
+    int i, v;
+
+    for (i = 0; i < N; i++)
+        visited[i] = 0;
+
+    queue[rear] = start;
+    rear++;
+    visited[start] = 1;
+
+    while (front < rear)
+    {
+        v = queue[front];
+        front++;
+
+        printf("%d  ", v);
+
+        for (i = 0; i < N; i++)
+        {
+            if (adj[v][i] == 1 && visited[i] == 0)
+            {
+                queue[rear] = i;
+                rear++;
+                visited[i] = 1;
+            }
         }
     }
 }
 
-int main() {
-    int s;
-    printf("Enter vertices: "); scanf("%d", &n);
-    printf("Enter adjacency matrix:\n");
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++) scanf("%d", &adj[i][j]);
-    printf("Enter start vertex: "); scanf("%d", &s);
+int main()
+{
+    int i;
 
-    printf("DFS: "); dfs(s);
-    printf("\nBFS: "); bfs(s);
+    for (i = 0; i < N; i++)
+        visited[i] = 0;
+
+    printf("DFS: ");
+    dfs(0);
+
+    printf("\nBFS: ");
+    bfs(0);
+
     printf("\n");
+
     return 0;
 }

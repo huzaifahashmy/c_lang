@@ -1,23 +1,43 @@
 // 3a. String reversal using stack
 #include <stdio.h>
 #include <string.h>
-#define MAX 100
 
-char stack[MAX];
+char stack[100];
+
 int top = -1;
 
-void push(char c) { if (top < MAX - 1) stack[++top] = c; }
-char pop() { return top == -1 ? '\0' : stack[top--]; }
+void push(char c)
+{
+    top++;
+    stack[top] = c;
+}
 
-int main() {
-    char str[MAX];
+char pop()
+{
+    char c = stack[top];
+    top--;
+    return c;
+}
+
+int main()
+{
+    char str[100];
+    int i, len;
+
     printf("Enter a string: ");
-    fgets(str, MAX, stdin);
-    str[strcspn(str, "\n")] = '\0';
+    scanf("%s", str);
 
-    for (int i = 0; str[i]; i++) push(str[i]);     // push every character
-    for (int i = 0; top != -1; i++) str[i] = pop(); // pop back in reverse order
+    len = strlen(str);
+
+    // push every character onto the stack
+    for (i = 0; i < len; i++)
+        push(str[i]);
+
+    // pop them back, they come out in reverse order
+    for (i = 0; i < len; i++)
+        str[i] = pop();
 
     printf("Reversed string: %s\n", str);
+
     return 0;
 }

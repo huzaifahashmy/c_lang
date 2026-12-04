@@ -40,4 +40,6 @@ gcc 04_singly_linked_list.c -o sll
 ./sll
 ```
 
-Programs 2, 4, 5, 6 and 7 are menu-driven. Program 3c expects tokens separated by spaces, e.g. `5 3 + 8 2 - *`.
+Most programs run on fixed sample values written in `main()`, so they need no input.
+These ones ask for input: 1a, 1b, 3a to 3d, and the search key in 8a and 8b.
+Program 3c uses single-digit numbers, e.g. `231*+9-`.

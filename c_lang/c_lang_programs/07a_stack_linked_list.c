@@ -2,50 +2,71 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Node { int data; struct Node* next; };
-struct Node* top = NULL;
+struct Node
+{
+    int data;
+    struct Node *next;
+};
 
-void push(int x) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = x;
-    n->next = top;   // new node sits on top
-    top = n;
-    printf("%d pushed\n", x);
+struct Node *top = NULL;
+
+void push(int val)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+
+    newNode->data = val;
+    newNode->next = top;
+    top = newNode;
 }
 
-void pop() {
-    if (!top) { printf("Stack Underflow\n"); return; }
-    struct Node* t = top;
+void pop()
+{
+    struct Node *temp = top;
+
+    if (top == NULL)
+    {
+        printf("Stack is empty!\n");
+        return;
+    }
+
+    printf("Deleted: %d\n", top->data);
+
     top = top->next;
-    printf("%d popped\n", t->data);
-    free(t);
+    free(temp);
 }
 
-void peek() {
-    if (!top) printf("Stack is empty\n");
-    else printf("Top element: %d\n", top->data);
-}
+void display()
+{
+    struct Node *temp = top;
 
-void display() {
-    if (!top) { printf("Stack is empty\n"); return; }
-    printf("Stack (top to bottom): ");
-    for (struct Node* t = top; t; t = t->next) printf("%d ", t->data);
+    if (top == NULL)
+    {
+        printf("The stack is empty!\n");
+        return;
+    }
+
+    while (temp != NULL)
+    {
+        printf("%d  ", temp->data);
+        temp = temp->next;
+    }
+
     printf("\n");
 }
 
-int main() {
-    int ch, x;
-    while (1) {
-        printf("\n1.Push 2.Pop 3.Peek 4.Display 5.Exit\nEnter choice: ");
-        if (scanf("%d", &ch) != 1) break;
-        switch (ch) {
-            case 1: printf("Enter value: "); scanf("%d", &x); push(x); break;
-            case 2: pop(); break;
-            case 3: peek(); break;
-            case 4: display(); break;
-            case 5: return 0;
-            default: printf("Invalid choice\n");
-        }
-    }
+int main()
+{
+    push(10);
+    push(20);
+    push(30);
+    push(40);
+
+    display();
+
+    pop();
+    pop();
+
+    display();
+
     return 0;
 }

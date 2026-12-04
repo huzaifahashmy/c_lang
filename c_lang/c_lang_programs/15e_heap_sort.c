@@ -1,29 +1,71 @@
 // 15e. Heap Sort
 #include <stdio.h>
 
-void heapify(int a[], int n, int i) {
-    int largest = i, l = 2 * i + 1, r = 2 * i + 2;
-    if (l < n && a[l] > a[largest]) largest = l;
-    if (r < n && a[r] > a[largest]) largest = r;
-    if (largest != i) {
-        int t = a[i]; a[i] = a[largest]; a[largest] = t;
+void display(int a[], int n)
+{
+    int i;
+
+    for (i = 0; i < n; i++)
+        printf("%d  ", a[i]);
+
+    printf("\n");
+}
+
+// make the subtree at index i a max heap
+void heapify(int a[], int n, int i)
+{
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+    int temp;
+
+    if (left < n && a[left] > a[largest])
+        largest = left;
+
+    if (right < n && a[right] > a[largest])
+        largest = right;
+
+    if (largest != i)
+    {
+        temp = a[i];
+        a[i] = a[largest];
+        a[largest] = temp;
+
         heapify(a, n, largest);
     }
 }
 
-void heapSort(int a[], int n) {
-    for (int i = n / 2 - 1; i >= 0; i--) heapify(a, n, i);
-    for (int i = n - 1; i > 0; i--) {
-        int t = a[0]; a[0] = a[i]; a[i] = t;
+void heapSort(int a[], int n)
+{
+    int i, temp;
+
+    // build max heap
+    for (i = n / 2 - 1; i >= 0; i--)
+        heapify(a, n, i);
+
+    // move the largest element to the end, one by one
+    for (i = n - 1; i > 0; i--)
+    {
+        temp = a[0];
+        a[0] = a[i];
+        a[i] = temp;
+
         heapify(a, i, 0);
     }
 }
 
-int main() {
-    int a[] = {34, 12, 5, 67, 23}, n = 5;
+int main()
+{
+    int a[] = {64, 25, 12, 22, 11, 90};
+    int n = 6;
+
+    printf("Before sorting: ");
+    display(a, n);
+
     heapSort(a, n);
-    printf("Sorted: ");
-    for (int i = 0; i < n; i++) printf("%d ", a[i]);
-    printf("\n");
+
+    printf("After sorting:  ");
+    display(a, n);
+
     return 0;
 }

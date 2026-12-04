@@ -2,51 +2,90 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-struct Node { int data; struct Node* next; };
-struct Node *front = NULL, *rear = NULL;
+struct Node
+{
+    int data;
+    struct Node *next;
+};
 
-void enqueue(int x) {
-    struct Node* n = (struct Node*)malloc(sizeof(struct Node));
-    n->data = x; n->next = NULL;
-    if (!rear) front = rear = n;      // first element
-    else { rear->next = n; rear = n; }
-    printf("%d enqueued\n", x);
+struct Node *front = NULL;
+struct Node *rear = NULL;
+
+void enqueue(int val)
+{
+    struct Node *newNode = (struct Node *)malloc(sizeof(struct Node));
+
+    newNode->data = val;
+    newNode->next = NULL;
+
+    if (rear == NULL)
+    {
+        front = newNode;
+        rear = newNode;
+    }
+    else
+    {
+        rear->next = newNode;
+        rear = newNode;
+    }
 }
 
-void dequeue() {
-    if (!front) { printf("Queue Underflow\n"); return; }
-    struct Node* t = front;
+void dequeue()
+{
+    struct Node *temp = front;
+
+    if (front == NULL)
+    {
+        printf("Queue is empty!\n");
+        return;
+    }
+
+    printf("Deleted: %d\n", front->data);
+
     front = front->next;
-    if (!front) rear = NULL;          // queue became empty
-    printf("%d dequeued\n", t->data);
-    free(t);
+
+    if (front == NULL)
+        rear = NULL;
+
+    free(temp);
 }
 
-void peek() {
-    if (!front) printf("Queue is empty\n");
-    else printf("Front element: %d\n", front->data);
-}
+void display()
+{
+    struct Node *temp = front;
 
-void display() {
-    if (!front) { printf("Queue is empty\n"); return; }
-    printf("Queue (front to rear): ");
-    for (struct Node* t = front; t; t = t->next) printf("%d ", t->data);
+    if (front == NULL)
+    {
+        printf("The queue is empty!\n");
+        return;
+    }
+
+    while (temp != NULL)
+    {
+        printf("%d  ", temp->data);
+        temp = temp->next;
+    }
+
     printf("\n");
 }
 
-int main() {
-    int ch, x;
-    while (1) {
-        printf("\n1.Enqueue 2.Dequeue 3.Peek 4.Display 5.Exit\nEnter choice: ");
-        if (scanf("%d", &ch) != 1) break;
-        switch (ch) {
-            case 1: printf("Enter value: "); scanf("%d", &x); enqueue(x); break;
-            case 2: dequeue(); break;
-            case 3: peek(); break;
-            case 4: display(); break;
-            case 5: return 0;
-            default: printf("Invalid choice\n");
-        }
-    }
+int main()
+{
+    enqueue(1);
+    enqueue(2);
+    enqueue(3);
+    enqueue(4);
+
+    display();
+
+    dequeue();
+    dequeue();
+
+    display();
+
+    enqueue(5);
+
+    display();
+
     return 0;
 }
